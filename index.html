@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Pro - Layout Horizontal</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --bg: #f0f4f8;
+            --text: #1e293b;
+            --white: #ffffff;
+            --border: #cbd5e1;
+            --disabled: #94a3b8;
+            --accent: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .header h1 {
+            text-align: center;
+            margin: 0;
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            color: #1e293b;
+            text-shadow: 2px 2px 0px rgba(255,255,255,1);
+        }
+
+        .header span { color: var(--primary); }
+
+        .card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        .config-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .input-wrapper { flex: 1; min-width: 200px; }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            outline: none;
+            background: #f8fafc;
+        }
+
+        .btn-apply {
+            background: #1e293b;
+            color: white;
+            padding: 16px 28px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .draw-section {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 25px;
+            min-height: 380px;
+        }
+
+        @media (max-width: 768px) {
+            .draw-section { grid-template-columns: 1fr; min-height: auto; }
+        }
+
+        .display-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 32px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.3);
+            position: relative;
+            perspective: 1500px;
+        }
+
+        #letter-hint {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            height: 3rem;
+            text-shadow: 0 0 15px rgba(37, 99, 235, 0.4);
+            margin-bottom: -10px;
+            z-index: 2;
+        }
+
+        .bingo-ball-container {
+            width: 180px;
+            height: 180px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #placeholder-text {
+            position: absolute;
+            font-size: 6rem;
+            font-weight: 900;
+            opacity: 0.15;
+            color: white;
+            pointer-events: none;
+        }
+
+        .bingo-ball {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f1f5f9 45%, #94a3b8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset -10px -10px 30px rgba(0,0,0,0.2), 10px 30px 50px rgba(0,0,0,0.6);
+            opacity: 0;
+            visibility: hidden;
+            transform-style: preserve-3d;
+            transform: translateZ(-600px) rotateY(-360deg) scale(0);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .bingo-ball.show { 
+            opacity: 1;
+            visibility: visible;
+            transform: translateZ(0) rotateY(0deg) scale(1); 
+        }
+
+        .bingo-ball-inner {
+            width: 75%;
+            height: 75%;
+            background: white;
+            border: 5px solid #0f172a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #0f172a;
+            box-shadow: inset 2px 2px 8px rgba(0,0,0,0.2);
+            padding: 5px;
+        }
+
+        .btn-draw {
+            background: var(--white);
+            color: var(--primary);
+            font-size: 2.8rem;
+            width: 100%;
+            height: 100%;
+            min-height: 220px;
+            border: 6px solid var(--primary);
+            border-radius: 32px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            box-shadow: 0 15px 30px -10px rgba(37, 99, 235, 0.2);
+            outline: none;
+            user-select: none;
+        }
+
+        .btn-draw:hover:not(:disabled) { background: var(--primary); color: white; }
+        .btn-draw:active:not(:disabled) { transform: scale(0.97); }
+        .btn-draw:disabled { background: #e2e8f0; border-color: #cbd5e1; color: #94a3b8; }
+
+        .cooldown-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 12px;
+            background: rgba(37, 99, 235, 0.3);
+            width: 0%;
+        }
+
+        /* Quadro de Chamada Vertical (Letras no topo horizontal) */
+        .bingo-board-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .column-header {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #e2e8f0;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 0px white;
+        }
+
+        .column-numbers {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Estilo grid opcional dentro da coluna para números compactos */
+        .column-numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 8px;
+        }
+
+        .ball-history {
+            aspect-ratio: 1/1;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #94a3b8;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .ball-history.active { background: #e0e7ff; color: var(--primary); border-color: var(--primary); }
+        .ball-history.last-drawn {
+            background: var(--accent);
+            color: white;
+            border-color: #b91c1c;
+            transform: scale(1.15);
+            z-index: 5;
+            animation: glow-pulse 1s infinite alternate;
+        }
+
+        @keyframes glow-pulse {
+            from { box-shadow: 0 0 10px rgba(239, 68, 68, 0.4); }
+            to { box-shadow: 0 0 25px rgba(239, 68, 68, 0.8); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-weight: 800;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Bingo <span>Pro</span></h1>
+        </div>
+
+        <div class="card">
+            <div class="config-group">
+                <div class="input-wrapper">
+                    <label>Limite Máximo</label>
+                    <input type="number" id="max-range" value="75" min="5">
+                </div>
+                <button class="btn-apply" onclick="setupGame()">NOVO JOGO</button>
+            </div>
+        </div>
+
+        <div class="draw-section">
+            <div class="display-card">
+                <div id="letter-hint"></div>
+                
+                <div class="bingo-ball-container">
+                    <div id="placeholder-text">?</div>
+                    <div class="bingo-ball" id="bingo-ball">
+                        <div class="bingo-ball-inner">
+                            <span id="ball-number"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="display-count" style="background: rgba(255,255,255,0.1); padding: 8px 24px; border-radius: 50px; font-size: 1.1rem; font-weight: 900;">0 / 75</div>
+                <span id="display-last" style="background: rgba(255,255,255,0.1); padding: 8px 24px; border-radius: 50px; font-size: 1.1rem; font-weight: 900; margin-top: 10px;">Número Anterior: ?</span>
+            </div>
+            
+            <button class="btn-draw" id="btn-draw" onclick="draw()">
+                <span id="btn-text">SORTEAR!</span>
+                <div class="cooldown-bar" id="cooldown-bar"></div>
+            </button>
+        </div>
+
+        <div class="card">
+            <div id="bingo-board-container" class="bingo-board-container"></div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        let max = 75;
+        let drawn = [];
+        let ranges = [];
+        let last_number = 0;
+        const letters = ['B', 'I', 'N', 'G', 'O'];
+        const cooldownTime = 1000;
+
+        function setupGame() {
+            const val = parseInt(document.getElementById('max-range').value);
+            if (isNaN(val) || val < 5) {
+                notify("Mínimo de 5 números!");
+                return;
+            }
+            max = val;
+            drawn = [];
+            
+            calculateRanges();
+            renderBoard();
+            
+            const ball = document.getElementById('bingo-ball');
+            const placeholder = document.getElementById('placeholder-text');
+            const letterHint = document.getElementById('letter-hint');
+            const lastnumberspan = document.getElementById('display-last');
+            
+            ball.classList.remove('show');
+            placeholder.style.opacity = '0.15';
+            letterHint.innerText = '';
+            lastnumberspan.innerText = "Número Anterior: ?";
+            
+            updateCounter();
+            notify("Jogo Pronto: 1 a " + val);
+        }
+
+        function calculateRanges() {
+            const baseSize = Math.floor(max / 5);
+            let remainder = max % 5;
+            ranges = [];
+            let currentStart = 1;
+
+            for (let i = 0; i < 5; i++) {
+                let size = baseSize + (remainder > 0 ? 1 : 0);
+                ranges.push({
+                    letter: letters[i],
+                    start: currentStart,
+                    end: currentStart + size - 1
+                });
+                currentStart += size;
+                remainder--;
+            }
+        }
+
+        function getLetterForNumber(num) {
+            const r = ranges.find(range => num >= range.start && num <= range.end);
+            return r ? r.letter : '';
+        }
+
+        function renderBoard() {
+            const container = document.getElementById('bingo-board-container');
+            container.innerHTML = '';
+
+            ranges.forEach(range => {
+                const column = document.createElement('div');
+                column.className = 'column';
+
+                const header = document.createElement('div');
+                header.className = 'column-header';
+                header.innerText = range.letter;
+
+                const numbersDiv = document.createElement('div');
+                // Usamos grid interno para quando a coluna tem muitos números (ex: max 200)
+                numbersDiv.className = 'column-numbers-grid';
+
+                for (let i = range.start; i <= range.end; i++) {
+                    const b = document.createElement('div');
+                    b.id = 'ball-hist-' + i;
+                    b.className = 'ball-history';
+                    b.innerText = i;
+                    
+                    if(i > 999) b.style.fontSize = '0.7rem';
+                    else if(i > 99) b.style.fontSize = '0.8rem';
+                    
+                    numbersDiv.appendChild(b);
+                }
+
+                column.appendChild(header);
+                column.appendChild(numbersDiv);
+                container.appendChild(column);
+            });
+        }
+
+        function draw() {
+            if (drawn.length >= max) {
+                notify("Todos os números sorteados!");
+                return;
+            }
+
+            const btn = document.getElementById('btn-draw');
+            const btnText = document.getElementById('btn-text');
+            const bar = document.getElementById('cooldown-bar');
+            const ball = document.getElementById('bingo-ball');
+            const ballNumSpan = document.getElementById('ball-number');
+            const placeholder = document.getElementById('placeholder-text');
+            const letterHint = document.getElementById('letter-hint');
+            const lastnumberspan = document.getElementById('display-last');
+            
+            btn.disabled = true;
+            btnText.innerText = "AGUARDE";
+            
+            let num;
+            do {
+                num = Math.floor(Math.random() * max) + 1;
+            } while (drawn.includes(num));
+
+            drawn.push(num);
+            const letter = getLetterForNumber(num);
+            
+            // Ajuste de fonte dinâmico na bola
+            const numStr = num.toString();
+            if (numStr.length === 1) ballNumSpan.style.fontSize = "5.5rem";
+            else if (numStr.length === 2) ballNumSpan.style.fontSize = "5rem";
+            else if (numStr.length === 3) ballNumSpan.style.fontSize = "3.8rem";
+            else if (numStr.length === 4) ballNumSpan.style.fontSize = "2.8rem";
+            else ballNumSpan.style.fontSize = "2.1rem";
+
+            ball.classList.remove('show');
+            placeholder.style.opacity = '0';
+            letterHint.innerText = '';
+            
+            setTimeout(() => {
+                if (ballNumSpan.innerText == ""){last_number = num}else{last_number = parseInt(ballNumSpan.innerText)}
+                lastnumberspan.innerText = `Número Anterior: ${last_number}`;
+                ballNumSpan.innerText = num;
+                letterHint.innerText = letter;
+                ball.classList.add('show');
+            }, 50);
+            
+            updateCounter();
+
+            document.querySelectorAll('.ball-history').forEach(b => b.classList.remove('last-drawn'));
+            const currentBall = document.getElementById('ball-hist-' + num);
+            if (currentBall) {
+                currentBall.classList.add('active', 'last-drawn');
+            }
+
+            let startTime = null;
+            function updateCooldown(timestamp) {
+                if (!startTime) startTime = timestamp;
+                let elapsed = timestamp - startTime;
+                let progress = Math.min((elapsed / cooldownTime) * 100, 100);
+                bar.style.width = progress + '%';
+
+                if (elapsed < cooldownTime) {
+                    requestAnimationFrame(updateCooldown);
+                } else {
+                    btn.disabled = false;
+                    btnText.innerText = "SORTEAR!";
+                    bar.style.width = '0%';
+                }
+            }
+            requestAnimationFrame(updateCooldown);
+        }
+
+        function updateCounter() {
+            document.getElementById('display-count').innerText = drawn.length + " / " + max;
+        }
+
+        function notify(msg) {
+            const n = document.getElementById('notification');
+            n.innerText = msg;
+            n.style.display = 'block';
+            setTimeout(() => { n.style.display = 'none'; }, 2000);
+        }
+
+        window.onload = setupGame;
+    </script>
+</body>
+</html>
+
